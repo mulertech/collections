@@ -103,8 +103,9 @@ class Collection implements \ArrayAccess, \IteratorAggregate, \Countable
      */
     public function countValues(): self
     {
+        // Only int and string values can be counted, while TValue accepts any type: PHPStan reports it twice.
         /** @var array<int|string, int<1, max>> $counted */
-        $counted = array_count_values($this->items); // @phpstan-ignore argument.type
+        $counted = array_count_values($this->items); // @phpstan-ignore argument.type, argument.type
 
         return new self($counted);
     }
@@ -433,7 +434,8 @@ class Collection implements \ArrayAccess, \IteratorAggregate, \Countable
     public function offsetSet(mixed $offset, mixed $value): void
     {
         if (null === $offset) {
-            $this->items[] = $value;
+            // The appended key is an int, which TKey does not guarantee to include.
+            $this->items[] = $value; // @phpstan-ignore assign.propertyType
         } else {
             $this->items[$offset] = $value;
         }
@@ -444,9 +446,13 @@ class Collection implements \ArrayAccess, \IteratorAggregate, \Countable
         unset($this->items[$offset]);
     }
 
+    /**
+     * @param TValue $value
+     */
     public function pad(int $length, mixed $value): void
     {
-        $this->items = array_pad($this->items, $length, $value);
+        // The padded keys are ints, which TKey does not guarantee to include.
+        $this->items = array_pad($this->items, $length, $value); // @phpstan-ignore assign.propertyType
     }
 
     public function pop(): mixed
@@ -464,9 +470,13 @@ class Collection implements \ArrayAccess, \IteratorAggregate, \Countable
         return array_product($this->items);
     }
 
+    /**
+     * @param TValue ...$values
+     */
     public function push(mixed ...$values): void
     {
-        array_push($this->items, ...$values);
+        // The appended keys are ints, which TKey does not guarantee to include.
+        array_push($this->items, ...$values); // @phpstan-ignore assign.propertyType
     }
 
     /**
@@ -662,9 +672,13 @@ class Collection implements \ArrayAccess, \IteratorAggregate, \Countable
         $this->items = array_unique($this->items, $sortFlags); // @phpstan-ignore argument.type
     }
 
+    /**
+     * @param TValue ...$values
+     */
     public function unshift(mixed ...$values): int
     {
-        return array_unshift($this->items, ...$values);
+        // The prepended keys are ints, which TKey does not guarantee to include.
+        return array_unshift($this->items, ...$values); // @phpstan-ignore assign.propertyType
     }
 
     public function usort(callable $callback): void
