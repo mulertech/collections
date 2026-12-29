@@ -1,5 +1,15 @@
 # Release notes for collections
 
+## v1.1.0 - 2026-12-29
+
+### Changed
+
+- `push()`, `pad()` and `unshift()` declare the type of the values they accept: PHPStan reports a value that does not match the type of the collection. Runtime behaviour is unchanged.
+
+### Fixed
+
+- The package passes PHPStan 2.4.1.
+
 ## v1.0.5 - 2025-03-29
 
 v1.0.5
